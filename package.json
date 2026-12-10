@@ -1,7 +1,7 @@
 {
   "name": "songlens",
   "productName": "SongLens",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Identify music playing on Windows and macOS",
   "author": "SongLens",
   "license": "MIT",
@@ -9,11 +9,12 @@
   "main": "src/main.cjs",
   "scripts": {
     "test": "node --test",
-    "prestart": "node scripts/prepare-engine.cjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "prestart": "npm run build:ui && node scripts/prepare-engine.cjs",
     "start": "electron .",
-    "prepackage:win": "node scripts/prepare-engine.cjs",
+    "prepackage:win": "npm run build:ui && node scripts/prepare-engine.cjs",
     "package:win": "electron-builder --win portable --x64 --publish never",
-    "prepackage:mac": "node scripts/prepare-engine.cjs",
+    "prepackage:mac": "npm run build:ui && node scripts/prepare-engine.cjs",
     "package:mac": "electron-builder --mac zip --publish never"
   },
   "dependencies": {
@@ -26,9 +27,15 @@
     "loopback-capture": "5.0.0"
   },
   "devDependencies": {
+    "@animate-ui/react": "2.4.6",
+    "@base-ui/react": "1.8.0",
     "audiotee": "0.0.7",
     "electron": "45.4.1",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "build": {
     "appId": "app.songlens.desktop",
@@ -46,7 +53,15 @@
       "target": "portable",
       "artifactName": "SongLens-${version}-Windows-x64.${ext}",
       "extraResources": [
-        { "from": "vendor/whisper", "to": "whisper", "filter": ["*.dll", "whisper-cli.exe", "LICENSE*.txt"] }
+        {
+          "from": "vendor/whisper",
+          "to": "whisper",
+          "filter": [
+            "*.dll",
+            "whisper-cli.exe",
+            "LICENSE*.txt"
+          ]
+        }
       ]
     },
     "mac": {

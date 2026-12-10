@@ -6,6 +6,7 @@ const { identifyPlayback, NoMatchesFoundError, ShazamNetworkError } = require('.
 const { LyricsError } = require('./lyrics.cjs');
 const { readSettings, writeSettings, validateSettings, createShortcutManager } = require('./settings.cjs');
 const { createLoginItem, LOGIN_FLAG } = require('./login-item.cjs');
+const { resolveLocale, translate } = require('./i18n.cjs');
 
 const page = path.join(__dirname, 'index.html');
 const mac = process.platform === 'darwin';
@@ -37,7 +38,24 @@ function publishRecognition(state) {
 }
 
 function preferenceModel() {
-  return { settings, shortcuts: shortcuts.getActive(), startAtLogin: loginItem?.enabled() ?? null };
+  return { settings, locale: appLocale(), shortcuts: shortcuts.getActive(), startAtLogin: loginItem?.enabled() ?? null };
+}
+
+function appLocale() {
+  return resolveLocale(settings.appLanguage, app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+}
+
+function updateNativeLabels() {
+  const locale = appLocale();
+  const label = key => translate(locale, key);
+  surfaces.get('overlay')?.window.setTitle('SongLens · ' + label('panel'));
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: label('trayOpen'), click: () => showSurface(surfaces.get('desktop')) },
+    { label: label('panel'), click: openOverlay },
+    { label: label('searchView'), click: searchFromShortcut },
+    { type: 'separator' },
+    { label: label('quit'), click: () => app.quit() },
+  ]));
 }
 
 function presentation(surface) {
@@ -212,10 +230,12 @@ handle('settings:save', (surface, input) => {
   });
   if (applied.error) return applied;
   if (settings.position !== next.position) draggedPositions.clear();
+  const languageChanged = settings.appLanguage !== next.appLanguage;
   settings = next;
+  if (languageChanged) updateNativeLabels();
   placeOverlay(surfaces.get('overlay'));
   for (const surface of surfaces.values()) notify(surface, 'settings:changed', preferenceModel());
-  return { ok: true };
+  return { ok: true, locale: appLocale() };
 });
 
 handle('track:copy', () => {
@@ -241,12 +261,12 @@ function createSurface(kind) {
     }
     : {
       width: 850, height: 620, minWidth: 620, minHeight: 500,
-      backgroundColor: '#f6f5f0', titleBarStyle: 'hidden',
-      titleBarOverlay: mac ? false : { color: '#f6f5f0', symbolColor: '#262823', height: 52 },
+      backgroundColor: '#f7f6f4', titleBarStyle: 'hidden',
+      titleBarOverlay: mac ? false : { color: '#f7f6f4', symbolColor: '#272625', height: 52 },
     };
   const window = new BrowserWindow({
     ...geometry,
-    title: overlay ? 'SongLens · 빠른 패널' : 'SongLens',
+    title: 'SongLens',
     icon,
     show: false,
     webPreferences: {
@@ -327,13 +347,7 @@ if (app.requestSingleInstanceLock()) {
 
     tray = new Tray(mac ? nativeImage.createFromPath(icon).resize({ width: 18, height: 18 }) : icon);
     tray.setToolTip('SongLens');
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'SongLens 열기', click: () => showSurface(surfaces.get('desktop')) },
-      { label: '빠른 패널', click: openOverlay },
-      { label: '노래 검색', click: searchFromShortcut },
-      { type: 'separator' },
-      { label: '종료', click: () => app.quit() },
-    ]));
+    updateNativeLabels();
     tray.on('click', toggleOverlay);
   });
   app.on('activate', (_event, hasVisibleWindows) => {

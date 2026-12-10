@@ -1,14 +1,14 @@
 # SongLens
 
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Français](README.fr.md)
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
-Identifiez le morceau qui passe sur votre PC Windows ou votre Mac avec un raccourci clavier. Le panneau s’ouvre par-dessus votre navigateur ou votre jeu. Vous pouvez y lire le titre et le nom de l’artiste, les copier ou ouvrir la page du morceau. L’interface de l’application est en coréen.
+Identifiez le morceau qui passe sur votre PC Windows ou votre Mac avec un raccourci clavier. Le panneau s’ouvre par-dessus votre navigateur ou votre jeu. Vous pouvez y lire le titre et le nom de l’artiste, les copier ou ouvrir la page du morceau. L’interface est disponible en anglais, en coréen et en japonais. Pour changer de langue, ouvrez les réglages et sélectionnez la langue de l’application.
 
 ## Premiers pas
 
-**Windows 10 ou 11, x64.** Téléchargez l’exécutable Windows depuis la [dernière version](https://github.com/PIXELHIZE/SongLens/releases/latest). Placez-le dans le dossier où vous comptez le garder et ouvrez-le une fois. Lancez la musique et appuyez sur `Ctrl+Maj+Espace`. À la prochaine ouverture de session, SongLens démarrera dans la zone de notification. Pour désactiver ce démarrage, ouvrez **설정 → Windows 로그인 시 자동 시작**. Si vous déplacez l’exécutable, ouvrez-le une fois depuis son nouvel emplacement.
+**Windows 10 ou 11, x64.** Téléchargez l’exécutable Windows depuis la [dernière version](https://github.com/atoriea/SongLens/releases/latest). Placez-le dans le dossier où vous comptez le garder et ouvrez-le une fois. Lancez la musique et appuyez sur `Ctrl+Maj+Espace`. À la prochaine ouverture de session, SongLens démarrera dans la zone de notification. Pour désactiver ce démarrage, ouvrez le réglage de démarrage à l’ouverture de session. Si vous déplacez l’exécutable, ouvrez-le une fois depuis son nouvel emplacement.
 
-**macOS 15 ou ultérieur.** Dans la [dernière version](https://github.com/PIXELHIZE/SongLens/releases/latest), choisissez l’archive dont le nom se termine par `macOS-arm64.zip` pour une puce Apple ou `macOS-x64.zip` pour un processeur Intel. Le menu **Pomme → À propos de ce Mac** indique le type de puce. Décompressez l’archive, placez **SongLens.app** dans **Applications** et ouvrez-la. La version Mac n’a pas été notariée par Apple. Si macOS bloque la première ouverture, vérifiez l’application dans **Réglages Système → Confidentialité et sécurité** puis autorisez son ouverture.
+**macOS 15 ou ultérieur.** Dans la [dernière version](https://github.com/atoriea/SongLens/releases/latest), choisissez l’archive dont le nom se termine par `macOS-arm64.zip` pour une puce Apple ou `macOS-x64.zip` pour un processeur Intel. Le menu **Pomme → À propos de ce Mac** indique le type de puce. Décompressez l’archive, placez **SongLens.app** dans **Applications** et ouvrez-la. La version Mac n’a pas été notariée par Apple. Si macOS bloque la première ouverture, vérifiez l’application dans **Réglages Système → Confidentialité et sécurité** puis autorisez son ouverture.
 
 Lancez la musique et appuyez sur `Contrôle+Maj+Espace`. À la première recherche, autorisez SongLens à enregistrer **le son du système**. Si aucun son n’est détecté après cette autorisation, quittez l’application depuis la barre des menus, puis rouvrez-la.
 

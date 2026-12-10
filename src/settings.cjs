@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   reduceMotion: false,
   lyricsFallback: true,
   lyricsLanguage: 'auto',
+  appLanguage: 'auto',
 });
 
 const DURATIONS = new Set([6, 8, 10, 12]);
@@ -39,7 +40,9 @@ function validateSettings(input) {
   if (!searchShortcut) return { error: 'shortcut', field: 'searchShortcut' };
   if (openShortcut === searchShortcut) return { error: 'duplicate', field: 'searchShortcut' };
   const lyricsLanguage = input.lyricsLanguage ?? 'auto';
+  const appLanguage = input.appLanguage ?? 'auto';
   if (!['auto', 'ja', 'ko', 'en', 'zh'].includes(lyricsLanguage)
+    || !['auto', 'ja', 'ko', 'en'].includes(appLanguage)
     || !DURATIONS.has(input.captureSeconds) || !['top', 'center'].includes(input.position)
     || ['hideOnBlur', 'searchOnOpen', 'reduceMotion', 'lyricsFallback'].some((key) => typeof input[key] !== 'boolean')) {
     return { error: 'invalid' };
@@ -48,7 +51,7 @@ function validateSettings(input) {
     settings: {
       openShortcut, searchShortcut, captureSeconds: input.captureSeconds, position: input.position,
       hideOnBlur: input.hideOnBlur, searchOnOpen: input.searchOnOpen, reduceMotion: input.reduceMotion,
-      lyricsFallback: input.lyricsFallback, lyricsLanguage,
+      lyricsFallback: input.lyricsFallback, lyricsLanguage, appLanguage,
     },
   };
 }
