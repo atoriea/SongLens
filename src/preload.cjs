@@ -17,7 +17,11 @@ contextBridge.exposeInMainWorld('songLens', {
   saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),
   copyTrack: () => ipcRenderer.invoke('track:copy'),
   openTrack: () => ipcRenderer.invoke('track:open'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  restartToUpdate: () => ipcRenderer.invoke('update:restart'),
+  openReleases: () => ipcRenderer.invoke('update:releases'),
   onState: (callback) => subscribe('recognition:state', callback),
   onPresentation: (callback) => subscribe('panel:presentation', callback),
   onSettings: (callback) => subscribe('settings:changed', callback),
+  onUpdate: (callback) => subscribe('update:state', callback),
 });

@@ -1,7 +1,7 @@
 {
   "name": "songlens",
   "productName": "SongLens",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Identify music playing on Windows and macOS",
   "author": "SongLens",
   "license": "MIT",
@@ -12,9 +12,9 @@
     "build:ui": "node scripts/build-ui.mjs",
     "prestart": "npm run build:ui && node scripts/prepare-engine.cjs",
     "start": "electron .",
-    "prepackage:win": "npm run build:ui && node scripts/prepare-engine.cjs",
+    "prepackage:win": "npm run build:ui && node scripts/build-win-updater.cjs && node scripts/prepare-engine.cjs",
     "package:win": "electron-builder --win portable --x64 --publish never",
-    "prepackage:mac": "npm run build:ui && node scripts/prepare-engine.cjs",
+    "prepackage:mac": "npm run build:ui && node scripts/build-mac-updater.cjs && node scripts/prepare-engine.cjs",
     "package:mac": "electron-builder --mac zip --publish never"
   },
   "dependencies": {
@@ -54,6 +54,10 @@
       "artifactName": "SongLens-${version}-Windows-x64.${ext}",
       "extraResources": [
         {
+          "from": "vendor/update/songlens-update.exe",
+          "to": "songlens-update.exe"
+        },
+        {
           "from": "vendor/whisper",
           "to": "whisper",
           "filter": [
@@ -83,6 +87,10 @@
             "whisper-cli",
             "LICENSE*.txt"
           ]
+        },
+        {
+          "from": "vendor/update/songlens-update",
+          "to": "songlens-update"
         },
         {
           "from": "node_modules/audiotee/bin/audiotee",

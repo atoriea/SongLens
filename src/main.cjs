@@ -7,6 +7,8 @@ const { LyricsError } = require('./lyrics.cjs');
 const { readSettings, writeSettings, validateSettings, createShortcutManager } = require('./settings.cjs');
 const { createLoginItem, LOGIN_FLAG } = require('./login-item.cjs');
 const { resolveLocale, translate } = require('./i18n.cjs');
+const { createUpdater, releasePage } = require('./updater.cjs');
+const { installedPath } = require('./update-install.cjs');
 
 const page = path.join(__dirname, 'index.html');
 const mac = process.platform === 'darwin';
@@ -22,6 +24,8 @@ let recognition = { phase: 'idle' };
 let quitting = false;
 let openDesktopOnLaunch = !process.argv.includes(LOGIN_FLAG);
 let loginItem;
+let updater;
+let preparingUpdate = false;
 
 const shortcuts = createShortcutManager(globalShortcut, {
   openShortcut: toggleOverlay,
@@ -35,6 +39,18 @@ function notify(surface, channel, message) {
 function publishRecognition(state) {
   recognition = state;
   for (const surface of surfaces.values()) notify(surface, 'recognition:state', state);
+}
+
+async function applyUpdate(restart) {
+  if (preparingUpdate || (restart && activeSearch) || updater?.state().phase !== 'ready') return false;
+  preparingUpdate = true;
+  const scheduled = await updater.prepare(restart);
+  preparingUpdate = false;
+  if (scheduled || !restart) {
+    quitting = true;
+    app.quit();
+  }
+  return scheduled;
 }
 
 function preferenceModel() {
@@ -53,6 +69,7 @@ function updateNativeLabels() {
     { label: label('trayOpen'), click: () => showSurface(surfaces.get('desktop')) },
     { label: label('panel'), click: openOverlay },
     { label: label('searchView'), click: searchFromShortcut },
+    { label: label('updates'), click: () => showSurface(surfaces.get('desktop'), 'settings') },
     { type: 'separator' },
     { label: label('quit'), click: () => app.quit() },
   ]));
@@ -63,7 +80,7 @@ function presentation(surface) {
 }
 
 async function findTrack() {
-  if (activeSearch) return;
+  if (activeSearch || preparingUpdate) return;
   const controller = new AbortController();
   const { signal } = controller;
   const duration = settings.captureSeconds;
@@ -188,7 +205,7 @@ function handle(channel, action) {
 }
 
 handle('panel:model', (surface) => ({
-  ...preferenceModel(), ...presentation(surface), kind: surface.kind, recognition,
+  ...preferenceModel(), ...presentation(surface), kind: surface.kind, recognition, update: updater?.state(),
 }));
 handle('panel:view', (surface, view) => {
   if (view === 'settings' && surface.kind === 'desktop') notify(surface, 'settings:changed', preferenceModel());
@@ -210,6 +227,15 @@ handle('panel:resize', (surface, height) => {
 
 handle('recognition:start', () => { void findTrack(); });
 handle('recognition:cancel', () => { activeSearch?.abort(); });
+handle('update:check', (surface) => {
+  if (surface.kind === 'desktop') void updater?.check();
+});
+handle('update:restart', (surface) => {
+  if (surface.kind === 'desktop') return applyUpdate(true);
+});
+handle('update:releases', (surface) => {
+  if (surface.kind === 'desktop') return shell.openExternal(releasePage);
+});
 
 handle('settings:save', (surface, input) => {
   if (surface.kind !== 'desktop') return { error: 'invalid' };
@@ -315,6 +341,12 @@ if (app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     settingsFile = path.join(app.getPath('userData'), 'settings.json');
     settings = readSettings(settingsFile);
+    updater = createUpdater({
+      version: app.getVersion(), platform: process.platform, arch: process.arch,
+      target: installedPath(app, process.platform, process.env.PORTABLE_EXECUTABLE_FILE),
+      directory: path.join(app.getPath('userData'), 'updates'), resources: process.resourcesPath,
+      onState: state => notify(surfaces.get('desktop'), 'update:state', state),
+    });
     if (mac && app.isPackaged) {
       const status = () => app.getLoginItemSettings();
       if (status().wasOpenedAtLogin) openDesktopOnLaunch = false;
@@ -349,13 +381,20 @@ if (app.requestSingleInstanceLock()) {
     tray.setToolTip('SongLens');
     updateNativeLabels();
     tray.on('click', toggleOverlay);
+    void updater.start();
   });
   app.on('activate', (_event, hasVisibleWindows) => {
     const desktop = surfaces.get('desktop');
     if (!hasVisibleWindows && desktop?.ready) showSurface(desktop);
   });
-  app.on('before-quit', () => {
+  app.on('before-quit', (event) => {
+    if (!quitting && (preparingUpdate || updater?.state().phase === 'ready')) {
+      event.preventDefault();
+      if (!preparingUpdate) void applyUpdate(false);
+      return;
+    }
     quitting = true;
+    updater?.stop();
     activeSearch?.abort();
   });
   app.on('will-quit', () => globalShortcut.unregisterAll());

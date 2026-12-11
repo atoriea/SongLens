@@ -13,6 +13,10 @@ Download the package for your computer from the [latest release](https://github.
 
 Press **Ctrl+Shift+Space** on Windows or **Control+Shift+Space** on macOS to identify a song. **Alt+Space** or **Option+Space** opens the quick panel. Change the shortcuts and the interface language in **Settings**. The interface supports English, Korean, and Japanese.
 
+## Updates
+
+From 1.9.0, SongLens downloads new stable versions from GitHub in the background and installs them when you quit the app. Open **Settings → Software updates** to check manually or restart to apply a downloaded update. Install 1.9.0 manually once if you use an older version.
+
 ## Recognition and privacy
 
 SongLens captures system audio during a search and sends an audio fingerprint to Shazam. For lyric matching, it transcribes audio locally, sends short lyric excerpts to Apple Music, and checks candidates against LRCLIB. The first lyric search downloads a 574 MB model. You can turn lyric matching off in Settings.

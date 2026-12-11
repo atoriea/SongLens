@@ -7,5 +7,6 @@ vendor/whisper/*.exe
 vendor/whisper/.engine-version
 vendor/whisper/.mac-engine-version
 vendor/whisper/whisper-cli
+vendor/update/
 .DS_Store
 *.part

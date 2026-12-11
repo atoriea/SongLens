@@ -248,7 +248,9 @@ document.addEventListener('keydown', (event) => {
 window.songLens.onState(renderRecognition);
 window.songLens.onPresentation(renderPresentation);
 window.songLens.onSettings(renderSettings);
+window.songLens.onUpdate((update) => updateControls({ update }));
 window.songLens.model().then((model) => {
+  updateControls({ update: model.update });
   renderSettings(model);
   renderPresentation(model);
   renderRecognition(model.recognition);

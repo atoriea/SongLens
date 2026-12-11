@@ -175,6 +175,34 @@ function TrackActions({ track, t }) {
   </>;
 }
 
+const updateMessages = {
+  checking: 'updateChecking', latest: 'updateLatest', downloading: 'updateDownloading',
+  ready: 'updateReady', installing: 'updateInstalling', error: 'updateError', installError: 'updateInstallError',
+};
+
+function UpdateSettings({ update, busy, t }) {
+  if (!update || update.phase === 'disabled') return null;
+  const { phase, version, nextVersion, percent } = update;
+  const ready = phase === 'ready';
+  const working = ['checking', 'downloading', 'installing'].includes(phase);
+  const status = updateMessages[phase];
+  return <section className="setting update-setting" aria-labelledby="update-label">
+    <div>
+      <h2 id="update-label">{t('updates')}</h2>
+      <p>{t('updateVersion', version)}</p>
+    </div>
+    <Button type="button" className="select-trigger" id="update-action"
+      disabled={working || (ready && busy)}
+      onClick={() => ready ? window.songLens.restartToUpdate() : window.songLens.checkUpdate()}>
+      {t(ready ? 'updateRestart' : 'updateCheck')}
+    </Button>
+    {status && <small role="status">{t(status, nextVersion, percent)}</small>}
+    {phase === 'installError' && <Button type="button" className="quiet update-releases" onClick={() => window.songLens.openReleases()}>
+      {t('updateReleases')} <span aria-hidden="true">↗</span>
+    </Button>}
+  </section>;
+}
+
 function IconButton({ id, label, children, ...props }) {
   return <Button className="icon-button" type="button" id={id} aria-label={label} title={label} {...props}>{children}</Button>;
 }
@@ -183,7 +211,7 @@ function slot(id, element) {
   return createPortal(element, document.getElementById(id));
 }
 
-function Controls({ surface, view, busy, match, preferences, scan }) {
+function Controls({ surface, view, busy, match, preferences, scan, update }) {
   const settingsOpen = view === 'settings';
   const desktop = surface === 'desktop';
   const t = (key, ...values) => translate(preferences?.locale ?? 'en', key, ...values);
@@ -197,7 +225,10 @@ function Controls({ surface, view, busy, match, preferences, scan }) {
     </Button>)}
     {match && slot('track-actions', <TrackActions track={match} t={t} />)}
     {desktop && settingsOpen && slot('back-slot', <IconButton id="settings-back" label={t('back')} onClick={() => window.songLens.view('home')}><span aria-hidden="true">‹</span></IconButton>)}
-    {desktop && settingsOpen && preferences && slot('settings-controls', <Toast.Provider limit={1} progressBar={false}><SettingsForm model={preferences} t={t} /></Toast.Provider>)}
+    {desktop && settingsOpen && preferences && slot('settings-controls', <>
+      <Toast.Provider limit={1} progressBar={false}><SettingsForm model={preferences} t={t} /></Toast.Provider>
+      <UpdateSettings update={update} busy={busy} t={t} />
+    </>)}
   </AnimateUIProvider></CSPProvider>;
 }
 
