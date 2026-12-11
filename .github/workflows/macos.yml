@@ -1,5 +1,14 @@
 name: Build macOS archives
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      arm_runner:
+        description: Apple Silicon runner
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
 permissions:
   contents: read
 jobs:
@@ -9,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: ${{ inputs.arm_runner }}
             arch: arm64
           - runner: macos-15-intel
             arch: x64
